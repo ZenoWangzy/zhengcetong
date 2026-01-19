@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Architecture Diagram</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .diagram-container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        /* Custom styling to match "design beautiful" */
+        .mermaid {
+            display: flex;
+            justify-content: center;
+            min-width: 1400px;
+            font-size: 16px;
+        }
+
+        .mermaid svg {
+            max-width: none !important;
+            height: auto !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="diagram-container">
+        <pre class="mermaid">
+graph TD
+    %% 定义样式
+    classDef blueSystem fill:#eff6ff,stroke:#2563eb,stroke-width:2px,color:#1e40af,rx:10,ry:10
+    classDef aiCore fill:#f0fdf4,stroke:#059669,stroke-width:2px,color:#065f46,rx:10,ry:10
+    classDef dataLayer fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#831843,rx:10,ry:10
+    classDef infra fill:#f3f4f6,stroke:#4b5563,stroke-width:2px,stroke-dasharray: 5 5,color:#1f2937,rx:5,ry:5
+    classDef userLayer fill:#fff7ed,stroke:#ea580c,stroke-width:2px,color:#9a3412,rx:15,ry:15
+
+    subgraph User_Layer ["用户层"]
+        User["申报专员/审核员"]:::userLayer
+    end
+
+    subgraph Existing_System ["现有业务系统 - Web"]
+        direction TB
+        WebUI["前端界面 - Web"]
+        OldBackend["原有后端服务"]
+        OldDB[("原有业务数据库")]
+        
+        Plugin1["嵌入: AI 预审按钮"]
+        Plugin2["嵌入: 智能问答悬浮窗"]
+        Plugin3["嵌入: 政策自动匹配"]
+    end
+
+    subgraph AI_Subsystem ["AI 赋能子系统 - 私有化部署"]
+        direction TB
+        
+        subgraph App_Layer ["应用服务层"]
+            APIGateway["API 网关"]
+            AgentAudit["智能审核 Agent"]
+            AgentSearch["RAG 检索 Agent"]
+            AgentMatch["政策匹配 Agent"]
+        end
+
+        subgraph Model_Layer ["大模型推理层 - Local"]
+            LLM_Service["LLM 推理服务 - vLLM/Ollama"]
+            Qwen["Qwen2.5 - 8B/32B/72B"]
+            Embedding["向量化模型 - BGE/M3"]
+        end
+
+        subgraph Data_Pipe ["数据处理流水线"]
+            Crawler["智能爬虫集群 - 20个站点"]
+            AntiSpider["反爬对抗/代理池"]
+            ETL["清洗与结构化 - ETL"]
+        end
+
+        subgraph Storage ["新数据存储"]
+            VectorDB[("向量数据库 Milvus")]
+            PolicyDB[("政策元数据 MySQL")]
+        end
+    end
+
+    subgraph Infrastructure ["基础设施层"]
+        GPU_Server["GPU 工作站 - RTX 4090 x2/x4"]
+    end
+
+    GovSites("20个指定政府网站") --> Crawler
+
+    Crawler --> AntiSpider --> ETL
+    ETL --> PolicyDB
+    ETL -- "文本切片" --> Embedding --> VectorDB
+
+    User --> WebUI
+    WebUI --> OldBackend --> OldDB
+    
+    Plugin1 -.-> APIGateway
+    Plugin2 -.-> APIGateway
+    Plugin3 -.-> APIGateway
+    
+    APIGateway --> AgentAudit & AgentSearch & AgentMatch
+    
+    AgentAudit -- "1.提取规则" --> AgentSearch
+    AgentSearch -- "2.检索向量" --> VectorDB
+    AgentSearch -- "3.召回上下文" --> AgentAudit
+    
+    AgentAudit -- "4.生成报告" --> LLM_Service
+    LLM_Service -- "加载模型" --> Qwen
+    
+    Infrastructure --- AI_Subsystem
+
+    class WebUI,OldBackend,OldDB,Plugin1,Plugin2,Plugin3 blueSystem
+    class APIGateway,AgentAudit,AgentSearch,AgentMatch,LLM_Service,Qwen,Embedding aiCore
+    class Crawler,AntiSpider,ETL,VectorDB,PolicyDB,GovSites dataLayer
+    class GPU_Server infra
+        </pre>
+    </div>
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#e0e7ff',
+                primaryTextColor: '#1e293b',
+                primaryBorderColor: '#4338ca',
+                lineColor: '#64748b',
+                secondaryColor: '#fef3c7',
+                tertiaryColor: '#f8fafc',
+                fontSize: '18px'
+            },
+            flowchart: {
+                curve: 'basis',
+                nodeSpacing: 80,
+                rankSpacing: 100,
+                padding: 20
+            }
+        });
+    </script>
+</body>
+
+</html>
