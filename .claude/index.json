@@ -1,0 +1,246 @@
+{
+  "version": "1.0.0",
+  "lastUpdated": "2026-01-19T00:00:00.000Z",
+  "timestamp": "2026-01-19T00:00:00.000Z",
+  "project": {
+    "name": "policy-audit-system",
+    "description": "政策通 - 智能审核系统",
+    "rootPath": "/Users/ZenoWang/Documents/project/policy-audit-system"
+  },
+  "ignorePatterns": [
+    "node_modules/**",
+    ".git/**",
+    ".github/**",
+    "dist/**",
+    "build/**",
+    ".next/**",
+    "__pycache__/**",
+    "*.lock",
+    "*.log",
+    "*.bin",
+    "*.pdf",
+    "*.png",
+    "*.jpg",
+    "*.jpeg",
+    "*.gif",
+    "*.mp4",
+    "*.zip",
+    "*.tar",
+    "*.gz",
+    ".DS_Store",
+    ".env*",
+    "*.docx",
+    "*.bat"
+  ],
+  "statistics": {
+    "estimatedTotalFiles": 50,
+    "scannedFiles": 31,
+    "coveragePercent": 62,
+    "languageDistribution": {
+      "TypeScript": 14,
+      "TSX": 12,
+      "JSON": 3,
+      "HTML": 1,
+      "Markdown": 1
+    }
+  },
+  "modules": [
+    {
+      "name": "政策通-智能审核系统",
+      "path": "政策通-智能审核系统",
+      "language": "TypeScript/React",
+      "description": "政策申报智能审核前端应用",
+      "status": "active",
+      "entryPoints": [
+        "index.tsx",
+        "App.tsx"
+      ],
+      "components": [
+        "Sidebar.tsx - 侧边导航栏，支持11个业务模块切换",
+        "Dashboard.tsx - 控制台首页，统计卡片+趋势图+待办列表",
+        "AuditReview.tsx - 审核详情页，左侧文档展示+右侧AI风险分析",
+        "AIChat.tsx - 浮动AI助手对话框，政策知识问答",
+        "CustomerManagement.tsx - 客户管理，支持AI画像和政策推荐",
+        "ContractManagement.tsx - 合同管理，状态跟踪和金额统计",
+        "ProjectManagement.tsx - 项目看板，支持看板/列表视图切换",
+        "DataSourceMonitoring.tsx - 数据源监控",
+        "TimeManagement.tsx - 工时管理",
+        "FinanceManagement.tsx - 财务管理",
+        "PolicyTracking.tsx - 政策追踪"
+      ],
+      "services": [
+        "services/geminiService.ts - Gemini AI服务封装，风险分析和政策问答"
+      ],
+      "configs": [
+        "vite.config.ts - Vite构建配置，路径别名和环境变量注入",
+        "tsconfig.json - TypeScript编译配置",
+        "package.json - 依赖管理和npm脚本"
+      ],
+      "types": "types.ts - 审核项目、风险因子、聊天消息、合同、客户等类型定义",
+      "mockData": "constants.ts - 模拟审核数据、风险因子、图表数据、合同和客户数据",
+      "hasTests": false,
+      "hasDocumentation": true,
+      "coverage": {
+        "scanned": 17,
+        "total": 17,
+        "percent": 100
+      }
+    }
+  ],
+  "apis": {
+    "external": [
+      {
+        "name": "Google Gemini AI",
+        "service": "@google/genai",
+        "version": "^1.35.0",
+        "methods": [
+          {
+            "name": "analyzeAuditRisk",
+            "description": "分析申报材料内容，识别预算合规性、逻辑一致性等风险",
+            "model": "gemini-3-flash-preview",
+            "returns": "JSON {summary: string, score: 0-100}"
+          },
+          {
+            "name": "chatWithPolicyAssistant",
+            "description": "政策知识问答助手，中文回复",
+            "model": "gemini-3-flash-preview",
+            "systemInstruction": "You are 'Policy Connect AI', a helpful assistant for government audit officers..."
+          }
+        ],
+        "auth": "GEMINI_API_KEY (via process.env.API_KEY)"
+      }
+    ],
+    "internal": [
+      {
+        "name": "Mock Data API",
+        "description": "当前使用constants.ts中的模拟数据",
+        "data": ["RECENT_AUDITS", "MOCK_RISKS", "TREND_DATA", "AUDIT_CONTENT", "MOCK_CONTRACTS", "MOCK_CUSTOMERS"]
+      }
+    ]
+  },
+  "dataModels": {
+    "types": [
+      {
+        "name": "AuditItem",
+        "file": "types.ts",
+        "fields": ["id", "title", "applicant", "date", "status", "riskScore", "amount", "category"]
+      },
+      {
+        "name": "AuditStatus",
+        "file": "types.ts",
+        "enum": ["PENDING", "APPROVED", "REJECTED", "FLAGGED"]
+      },
+      {
+        "name": "RiskFactor",
+        "file": "types.ts",
+        "fields": ["id", "severity", "description", "suggestion"]
+      },
+      {
+        "name": "ChatMessage",
+        "file": "types.ts",
+        "fields": ["id", "role", "text", "timestamp"]
+      },
+      {
+        "name": "ContractItem",
+        "file": "types.ts",
+        "fields": ["id", "name", "clientName", "clientInitial", "clientStyle", "amount", "date", "status"]
+      },
+      {
+        "name": "CustomerItem",
+        "file": "types.ts",
+        "fields": ["id", "name", "industry", "location", "code", "status", "policyCount", "lastContact", "tags", "stats?", "aiSummary?", "policyRecommendations?"]
+      }
+    ],
+    "mockData": [
+      {
+        "name": "RECENT_AUDITS",
+        "count": 5,
+        "description": "最近审核项目列表"
+      },
+      {
+        "name": "MOCK_RISKS",
+        "count": 3,
+        "description": "模拟风险因子"
+      },
+      {
+        "name": "TREND_DATA",
+        "count": 7,
+        "description": "一周审核趋势数据"
+      },
+      {
+        "name": "AUDIT_CONTENT",
+        "description": "模拟申报材料内容"
+      },
+      {
+        "name": "MOCK_CONTRACTS",
+        "count": 3,
+        "description": "模拟合同数据"
+      },
+      {
+        "name": "MOCK_CUSTOMERS",
+        "count": 3,
+        "description": "模拟客户数据，包含AI画像和政策推荐"
+      }
+    ]
+  },
+  "gaps": {
+    "missing": [
+      {
+        "area": "测试",
+        "description": "无测试配置或测试文件",
+        "recommendation": "添加 Vitest + React Testing Library",
+        "priority": "P1"
+      },
+      {
+        "area": "后端 API",
+        "description": "当前使用 Mock 数据（constants.ts）",
+        "recommendation": "设计并实现后端 REST API",
+        "priority": "P0"
+      },
+      {
+        "area": "错误处理",
+        "description": "AI 调用缺少完善的错误处理和用户提示",
+        "recommendation": "添加全局错误边界和降级方案",
+        "priority": "P1"
+      },
+      {
+        "area": "代码规范",
+        "description": "缺少 ESLint/Prettier 配置",
+        "recommendation": "添加代码格式化和检查工具",
+        "priority": "P2"
+      },
+      {
+        "area": "环境变量校验",
+        "description": "启动时未检查 GEMINI_API_KEY 是否存在",
+        "recommendation": "在 vite.config.ts 或入口文件中添加校验",
+        "priority": "P1"
+      },
+      {
+        "area": "状态管理",
+        "description": "使用 React useState 进行局部状态管理，缺乏全局状态方案",
+        "recommendation": "考虑引入 Zustand/Jotai 等轻量级状态管理库",
+        "priority": "P2"
+      }
+    ],
+    "unscanned": [
+      "components/DataSourceMonitoring.tsx - 数据源监控组件",
+      "components/TimeManagement.tsx - 工时管理组件",
+      "components/FinanceManagement.tsx - 财务管理组件",
+      "components/PolicyTracking.tsx - 政策追踪组件"
+    ]
+  },
+  "nextSteps": [
+    "扫描剩余业务组件（DataSourceMonitoring, TimeManagement, FinanceManagement, PolicyTracking）",
+    "设计后端 API 接口规范",
+    "添加测试框架配置（Vitest）",
+    "完善错误处理和环境变量校验"
+  ],
+  "truncated": false,
+  "scanPhase": "completed",
+  "documents": {
+    "root": "CLAUDE.md",
+    "modules": [
+      "政策通-智能审核系统/CLAUDE.md"
+    ]
+  }
+}
